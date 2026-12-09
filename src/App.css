@@ -192,7 +192,7 @@ input:focus-visible {
   background: #f0fbf4;
 }
 
-.picture-dialog {
+.picture-form {
   width: min(28rem, calc(100% - 2rem));
   padding: 1.5rem;
   border: 1px solid var(--border);
@@ -200,23 +200,20 @@ input:focus-visible {
   color: inherit;
   background: #fff;
   box-shadow: 0 16px 48px rgb(24 34 54 / 16%);
+  margin-inline: auto;
 }
 
-.picture-dialog::backdrop {
-  background: rgb(24 34 54 / 32%);
-}
-
-.picture-dialog h2 {
+.picture-form h2 {
   margin: 0 0 1rem;
 }
 
-.picture-dialog label {
+.picture-form label {
   display: block;
   margin: 1rem 0 0.4rem;
   font-weight: 600;
 }
 
-.picture-dialog input {
+.picture-form input {
   width: 100%;
   padding: 0.7rem;
   border: 1px solid #c8d3e2;
@@ -225,7 +222,7 @@ input:focus-visible {
   background: #fff;
 }
 
-.picture-dialog input[aria-invalid='true'] {
+.picture-form input[aria-invalid='true'] {
   border-color: #a82330;
 }
 
@@ -238,6 +235,12 @@ input:focus-visible {
 .form-actions {
   justify-content: flex-end;
   margin-top: 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .button {
+    min-height: 44px;
+  }
 }
 
 @media (pointer: coarse) {
