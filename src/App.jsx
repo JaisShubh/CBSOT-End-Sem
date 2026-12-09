@@ -40,22 +40,30 @@ export default function App({ initialPictures }) {
   }
 
   function updatePicture(values) {
-    const updatedPictures = pictures.map((picture) => {
-      if (picture.id !== selectedPicture.id) {
-        return picture;
+  const updatedPictures = [];
+
+  for (const picture of pictures) {
+    if (picture.id === selectedPicture.id) {
+      const editedPicture = {
+        ...picture,
+        title: values.title,
+        url: values.url,
+      };
+
+      if (picture.url !== values.url) {
+        editedPicture.thumbnailUrl = '';
       }
 
-      return {
-        ...picture,
-        ...values,
-        thumbnailUrl: values.url === picture.url ? picture.thumbnailUrl : '',
-      };
-    });
-
-    setPictures(updatedPictures);
-    setMessage('Picture updated.');
-    closeForm();
+      updatedPictures.push(editedPicture);
+    } else {
+      updatedPictures.push(picture);
+    }
   }
+
+  setPictures(updatedPictures);
+  setMessage('Picture updated.');
+  closeForm();
+}
 
   function deletePicture(picture) {
     if (!window.confirm(`Delete "${picture.title}"?`)) {
