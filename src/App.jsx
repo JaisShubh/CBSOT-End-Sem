@@ -1,17 +1,41 @@
 import { useEffect, useState } from 'react';
-import PictureGallery from './components/PictureGallery';
-import PictureForm from './components/PictureForm';
+import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import PictureGallery from './components/PictureGallery.jsx';
+import PictureForm from './components/PictureForm.jsx';
 import './App.css';
 
-const photos_url = 'https://jsonplaceholder.typicode.com/photos';
+const PHOTOS_URL = 'https://jsonplaceholder.typicode.com/photos';
 
-function App() {
+function EditPicture({ pictures, onSave, onClose }) {
+  const { pictureId } = useParams();
+  const picture = pictures.find((item) => String(item.id) === pictureId);
+
+  if (!picture) {
+    return (
+      <p className="notice" role="status">
+        This picture couldn’t be found. <Link to="/">Back to gallery</Link>
+      </p>
+    );
+  }
+
+  return (
+    <PictureForm
+      key={picture.id}
+      picture={picture}
+      onSave={(values) => onSave(values, picture)}
+      onClose={onClose}
+    />
+  );
+}
+
+export default function App() {
+  const navigate = useNavigate();
   const [pictures, setPictures] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [retryCount, setRetryCount] = useState(0);
-  const [form, setForm] = useState(null);
   const [message, setMessage] = useState('');
+  const [galleryVersion, setGalleryVersion] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -33,7 +57,7 @@ function App() {
         }
       } catch {
         if (!controller.signal.aborted) {
-          setLoadError('Could not load the pictures. Please try again.');
+          setLoadError('Couldn’t load the pictures. Please try again.');
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -46,18 +70,21 @@ function App() {
     return () => controller.abort();
   }, [retryCount]);
 
-  function openForm(picture = null) {
-    setMessage('');
-    setForm({ picture });
+  function retryLoad() {
+    setLoading(true);
+    setLoadError('');
+    setRetryCount((current) => current + 1);
   }
 
-  function savePicture(values) {
-    const selectedPicture = form.picture;
+  function closeForm() {
+    navigate('/', { replace: true });
+  }
 
-    if (selectedPicture) {
+  function savePicture(values, existingPicture) {
+    if (existingPicture) {
       setPictures((current) =>
         current.map((picture) =>
-          picture.id === selectedPicture.id
+          picture.id === existingPicture.id
             ? {
                 ...picture,
                 ...values,
@@ -67,82 +94,117 @@ function App() {
             : picture
         )
       );
-      setMessage('Picture updated successfully.');
+      setMessage('Picture updated.');
     } else {
-      const newPicture = { id: crypto.randomUUID(), ...values };
+      const picture = { id: crypto.randomUUID(), ...values };
 
-      setPictures((current) => [newPicture, ...current]);
-      setMessage('Picture added successfully.');
+      setPictures((current) => [picture, ...current]);
+      setGalleryVersion((current) => current + 1);
+      setMessage('Picture added.');
+      window.scrollTo({ top: 0 });
     }
 
-    setForm(null);
+    closeForm();
   }
 
   function deletePicture(picture) {
-    if (!window.confirm(`Delete "${picture.title}"?`)) return;
+    const confirmed = window.confirm(`Delete "${picture.title}"?`);
+
+    if (!confirmed) return false;
 
     setPictures((current) =>
       current.filter((item) => item.id !== picture.id)
     );
-    setMessage('Picture deleted successfully.');
+    setMessage('Picture deleted.');
+    return true;
   }
 
-  function retryLoad() {
-    setLoading(true);
-    setLoadError('');
-    setRetryCount((current) => current + 1);
-  }
+  const galleryReady = !loading && !loadError;
 
   return (
     <main className="gallery-app">
       <header className="page-header">
         <div>
           <h1>Picture Gallery</h1>
-          {!loading && !loadError && (
-            <p>{pictures.length.toLocaleString()} pictures</p>
+
+          {galleryReady && (
+            <p>
+              {pictures.length.toLocaleString()}{' '}
+              {pictures.length === 1 ? 'picture' : 'pictures'}
+            </p>
           )}
         </div>
 
-        <button
-          type="button"
-          className="primary-button"
-          onClick={() => openForm()}
-          disabled={loading || Boolean(loadError)}
-        >
-          + Add Picture
-        </button>
+        {galleryReady && (
+          <Link
+            to="/pictures/new"
+            className="button button-primary"
+            onClick={() => setMessage('')}
+          >
+            + Add picture
+          </Link>
+        )}
       </header>
 
       <div role="status" aria-atomic="true">
-        {message && <p className="success-message">{message}</p>}
+        {message && <p className="notice notice-success">{message}</p>}
       </div>
 
       {loading && <p role="status">Loading pictures…</p>}
 
       {loadError && (
-        <div>
+        <section className="notice">
           <p role="alert">{loadError}</p>
-          <button type="button" onClick={retryLoad}>Try again</button>
-        </div>
+          <button type="button" className="button" onClick={retryLoad}>
+            Try again
+          </button>
+        </section>
       )}
 
-      {!loading && !loadError && (
-        <PictureGallery
-          pictures={pictures}
-          onEdit={openForm}
-          onDelete={deletePicture}
-        />
-      )}
+      {galleryReady && (
+        <>
+          <PictureGallery
+            key={galleryVersion}
+            pictures={pictures}
+            onDelete={deletePicture}
+            onOpenEdit={() => setMessage('')}
+          />
 
-      {form && (
-        <PictureForm
-          picture={form.picture}
-          onSave={savePicture}
-          onClose={() => setForm(null)}
-        />
+          <Routes>
+            <Route path="/" element={null} />
+
+            <Route
+              path="/pictures/new"
+              element={
+                <PictureForm
+                  onSave={savePicture}
+                  onClose={closeForm}
+                />
+              }
+            />
+
+            <Route
+              path="/pictures/:pictureId/edit"
+              element={
+                <EditPicture
+                  pictures={pictures}
+                  onSave={savePicture}
+                  onClose={closeForm}
+                />
+              }
+            />
+
+            <Route
+              path="*"
+              element={
+                <p className="notice" role="status">
+                  Page not found. <Link to="/">Back to gallery</Link>
+                </p>
+              }
+            />
+          </Routes>
+        </>
       )}
     </main>
   );
 }
-
-export default App;
