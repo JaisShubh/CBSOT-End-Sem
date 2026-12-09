@@ -1,5 +1,5 @@
 import { useState } from "react";
-import PictureCard from './components/PictureCard.jsx';
+import PictureCard from './PictureCard.jsx';
 
 const page_size = 24;
 
