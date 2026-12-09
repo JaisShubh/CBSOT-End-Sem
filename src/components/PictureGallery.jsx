@@ -35,12 +35,12 @@ export default function PictureGallery({ pictures, onDelete, onOpenEdit }) {
         <>
             <section className="picture-grid" aria-label="Picures">
                 {visiblePictures.map((picture) => (
-                    <PictureCard>
+                    <PictureCard
                         key={picture.id}
-                        picture = {picture}
-                        onDelete = {handleDelete}
+                        picture={picture}
+                        onDelete={handleDelete}
                         onOpenEdit={onOpenEdit}
-                    </PictureCard>
+                    />
                 ))}
             </section>
 
