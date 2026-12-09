@@ -239,3 +239,9 @@ input:focus-visible {
   justify-content: flex-end;
   margin-top: 1.25rem;
 }
+
+@media (pointer: coarse) {
+  .button {
+    min-height: 44px;
+  }
+}
