@@ -1,0 +1,65 @@
+:root {
+  color: #172033;
+  background: #fff;
+  color-scheme: light;
+}
+
+.page-header p {
+  color: #546174;
+}
+
+button {
+  border-color: #d6deea;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline-color: #2563eb;
+}
+
+.primary-button {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.picture-card {
+  border-color: #e2e8f0;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 6%);
+}
+
+.picture-card img,
+.image-fallback {
+  background: #f1f5f9;
+}
+
+.image-fallback {
+  color: #546174;
+}
+
+.success-message {
+  color: #166534;
+  background: #f0fdf4;
+}
+
+.empty-message {
+  color: #475569;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+}
+
+.picture-dialog {
+  background: #fff;
+  border-color: #e2e8f0;
+  box-shadow: 0 16px 48px rgb(15 23 42 / 15%);
+}
+
+.picture-dialog::backdrop {
+  background: rgb(15 23 42 / 30%);
+}
+
+.picture-dialog input {
+  color: inherit;
+  background: #fff;
+  border-color: #cbd5e1;
+}
